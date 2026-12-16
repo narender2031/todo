@@ -2,18 +2,25 @@
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "start": "expo start",
+    "api": "node server/index.js",
+    "build:check": "node --check server/db.js && node --check server/todosRepository.js && node --check server/validation.js && node --check server/app.js && node --check server/index.js && node --check src/api/todos.js",
+    "test": "jest",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "eject": "expo eject"
   },
   "dependencies": {
+    "express": "4.18.3",
     "expo": "^32.0.0",
     "react": "16.5.0",
     "react-native": "https://github.com/expo/react-native/archive/sdk-32.0.0.tar.gz",
-    "react-navigation": "^3.0.9"
+    "react-navigation": "^3.0.9",
+    "sqlite3": "5.1.7"
   },
   "devDependencies": {
-    "babel-preset-expo": "^5.0.0"
+    "babel-preset-expo": "^5.0.0",
+    "jest": "29.7.0",
+    "supertest": "6.3.4"
   },
   "private": true
 }

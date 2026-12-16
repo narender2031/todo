@@ -1,117 +1,105 @@
 import React, { Component } from 'react'
-import { View, StyleSheet }  from 'react-native'
+import { View, StyleSheet, Text }  from 'react-native'
 import DefaultButton from '../../constent/DefaultButton'
 import DefaultInput from '../../constent/DefaultInput'
 
+const TITLE_MAX_LENGTH = 120;
+const DESCRIPTION_MAX_LENGTH = 2000;
 
 class TodoForm extends Component {
-  
   state = {
-    title: null,
-    description: null,
+    title: '',
+    description: '',
+    errorMessage: null,
   }
 
   handleTitleChange = (text) => {
-    this.setState({
-     title: text
-    });
+    this.setState({ title: text, errorMessage: null });
   }
 
   handleDescriptionChange = (text) => {
-    this.setState({
-      description: text
-    });
+    this.setState({ description: text, errorMessage: null });
   }
 
-  // _pickImage = async () => {
-  //   let result = await ImagePicker.launchImageLibraryAsync({
-  //     allowsEditing: true,
-  //     aspect: [4, 3],
-  //     base64: true,
-  //     exif: true
-  //   });
-  //   console.log(result)
+  validate = () => {
+    const title = this.state.title.trim();
+    const description = this.state.description.trim();
 
-  //   this.setState({
-  //     image: {
-  //       uri: result.uri
-  //     }
-  //   })
-  // }
+    if (!title) {
+      return { message: 'Title is required.' };
+    }
 
-  handleAddTodo = () => {
-    
-    if (this.state.title && this.state.description){
-      
-      const TodoData = {
-        title: this.state.title,
-        description:this.state.description
-      }
-  
-      fetch("https://basic-fact-185408.firebaseio.com/todos.json?auth="+this.props.idToken, {
-        method: "POST",
-        body: JSON.stringify(TodoData)
-      })
-      .catch(err => console.log(err))
-      .then(res => res.json())
-      .then(parseRes => {
-        console.log(parseRes)
-        this.props.addTodo() 
-        this.state.title = ''
-      this.state.description = ''
-      })
+    if (title.length > TITLE_MAX_LENGTH) {
+      return { message: `Title must be ${TITLE_MAX_LENGTH} characters or fewer.` };
+    }
+
+    if (description.length > DESCRIPTION_MAX_LENGTH) {
+      return { message: `Description must be ${DESCRIPTION_MAX_LENGTH} characters or fewer.` };
+    }
+
+    return { value: { title, description } };
+  }
+
+  handleAddTodo = async () => {
+    if (this.props.isSubmitting) {
+      return;
+    }
+
+    const validation = this.validate();
+
+    if (validation.message) {
+      this.setState({ errorMessage: validation.message });
+      return;
+    }
+
+    try {
+      await this.props.addTodo(validation.value);
+      this.setState({ title: '', description: '', errorMessage: null });
+    } catch (error) {
+      this.setState({
+        errorMessage: error && error.message
+          ? error.message
+          : 'Unable to save todo. Please try again.',
+      });
     }
   }
-
-
 
   render() {
     return (
       <View style={styles.todoFormStyle}>
         <View style={styles.inputContainer}>
-          <DefaultInput 
+          <DefaultInput
             placeholder="Enter the title"
             value={this.state.title}
             style={styles.input}
-            onChangeText = {this.handleTitleChange}
+            onChangeText={this.handleTitleChange}
           />
-          <DefaultInput 
-            multiline = {true}
-            numberOfLines = {4}
+          <DefaultInput
+            multiline={true}
+            numberOfLines={4}
             value={this.state.description}
             placeholder="Add description "
             style={[styles.input]}
-            onChangeText = {this.handleDescriptionChange}
+            onChangeText={this.handleDescriptionChange}
           />
         </View>
-        {/* <View style={styles.buttonContainer}>
-
-          <DefaultButton 
-            title = "Add Image"
-            style={styles.buttonStyle}
-            onPress={this._pickImage}
-            
-          />
-        </View> */}
+        {this.state.errorMessage ? (
+          <Text style={styles.errorText}>{this.state.errorMessage}</Text>
+        ) : null}
         <View style={styles.buttonContainer}>
-          <DefaultButton 
-            title = "Add Todo"
+          <DefaultButton
+            title={this.props.isSubmitting ? 'Saving...' : 'Add Todo'}
             style={styles.buttonStyle}
             onPress={this.handleAddTodo}
+            disabled={this.props.isSubmitting}
           />
         </View>
-
-        {/* <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-          {image &&
-            <Image source={image} style={{ width: 100, height: 100 }} />}
-        </View> */}
       </View>
     )
   }
 }
 
 const styles = StyleSheet.create({
-
   todoFormStyle: {
     width: "100%"
   },
@@ -125,37 +113,20 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     marginBottom: 5,
   },
-  multiLineInput: {
-    borderBottomColor: '#000000'
-  },
-  titleHeadLine: {
-    marginBottom: 5,
-  },
-  headLine: {
-    fontSize: 20,
-    fontWeight: 'bold',    
-  },
   buttonContainer: {
     width: "100%",
     margin: 8,
     marginLeft: -1,
-
   },
   buttonStyle: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center'
   },
-  scrollViewContainer: {
-    width: "100%",
-
+  errorText: {
+    color: '#b00020',
+    marginBottom: 5,
   },
-  scrollViewStyle: {
-    marginTop: 20,
-    backgroundColor: "#eee",
-    width: '100%',
-  }
 });
-
 
 export default TodoForm;
