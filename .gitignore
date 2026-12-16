@@ -5,3 +5,8 @@ npm-debug.*
 *.p12
 *.key
 *.mobileprovision
+data/*.sqlite
+data/*.sqlite-*
+coverage/
+.jest-cache/
+.tmp/

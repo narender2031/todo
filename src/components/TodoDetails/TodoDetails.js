@@ -2,64 +2,57 @@ import React from 'react'
 import { Modal, View, Text, StyleSheet, Button, ScrollView } from 'react-native'
 
 const TodoDeatils = (props) => {
-  let modalContent = null;
-  let id = null;
-  if(props.selectedTodo){
-    id = props.selectedTodo[0].id;
-    let title = <Text style={styles.titleHead}>Title: </Text>
-    let description = <Text style={styles.titleHead}>Description: </Text>
-    modalContent = props.selectedTodo.map(todo => {
+  const todo = props.selectedTodo;
 
-      return (
-        <View key={todo.id} style={styles.container}>
+  return (
+    <Modal
+      onRequestClose={props.oncloseRequest}
+      animationType="slide"
+      visible={todo !== null}
+      >
+      {todo ? (
+        <View style={styles.container}>
           <View style={styles.titleContainer}>
             <Text>
-              {title}
+              <Text style={styles.titleHead}>Title: </Text>
               {todo.title}
             </Text>
           </View>
           <View style={styles.descriptionContainer}>
             <ScrollView>
               <Text>
-                {description}
+                <Text style={styles.titleHead}>Description: </Text>
                 {todo.description}
               </Text>
             </ScrollView>
           </View>
         </View>
-      )
-    })
-  }
-
-return (
-  <Modal 
-    onRequestClose={props.oncloseRequest} 
-    animationType="slide"
-    visible={props.selectedTodo !== null}
-    >
-    {modalContent}
-    <View style={styles.buttonContainer}>
-      <View style={styles.actionButtonStyle}>
-        <Button 
-          title = "close"
-          onPress = {props.oncloseRequest}
-        />
+      ) : null}
+      <View style={styles.buttonContainer}>
+        <View style={styles.actionButtonStyle}>
+          <Button
+            title="Close"
+            onPress={props.oncloseRequest}
+            disabled={props.isMutating}
+          />
+        </View>
+        <View style={styles.actionButtonStyle} >
+          <Button
+            title={props.isMutating ? 'Deleting...' : 'Delete Todo'}
+            onPress={() => todo && props.onDeleteTodo(todo.id)}
+            disabled={!todo || props.isMutating}
+          />
+        </View>
+        <View style={styles.actionButtonStyle} >
+          <Button
+            title="Edit Todo"
+            onPress={() => todo && props.onEditTodo(todo.id)}
+            disabled={!todo || props.isMutating}
+          />
+        </View>
       </View>
-      <View style={styles.actionButtonStyle} >
-        <Button 
-          title="Delete Todo"
-          onPress={() => props.onDeleteTodo(id)}
-        />
-      </View>
-      <View style={styles.actionButtonStyle} >
-        <Button 
-          title="Edit Todo"
-          onPress={() => props.onEditTodo(id)}
-        />
-      </View>
-    </View>
-  </Modal>
-)
+    </Modal>
+  )
 }
 
 const styles = StyleSheet.create({
@@ -68,7 +61,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     margin: 8,
     paddingTop: 10,
-
   },
   titleHead: {
     fontSize: 20,
@@ -90,7 +82,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#eee',
     padding: 20,
     justifyContent: 'flex-start',
-
   },
   descriptionContainer: {
     flex: 1,
@@ -99,7 +90,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#eee',
     padding: 20,
     justifyContent: 'flex-start',
-
   }
 })
 
