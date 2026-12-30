@@ -1,161 +1,66 @@
-import React, { Component } from 'react'
-import { View, StyleSheet }  from 'react-native'
-import DefaultButton from '../../constent/DefaultButton'
-import DefaultInput from '../../constent/DefaultInput'
+import React from 'react';
+import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
 
-
-class TodoForm extends Component {
-  
-  state = {
-    title: null,
-    description: null,
-  }
-
-  handleTitleChange = (text) => {
-    this.setState({
-     title: text
-    });
-  }
-
-  handleDescriptionChange = (text) => {
-    this.setState({
-      description: text
-    });
-  }
-
-  // _pickImage = async () => {
-  //   let result = await ImagePicker.launchImageLibraryAsync({
-  //     allowsEditing: true,
-  //     aspect: [4, 3],
-  //     base64: true,
-  //     exif: true
-  //   });
-  //   console.log(result)
-
-  //   this.setState({
-  //     image: {
-  //       uri: result.uri
-  //     }
-  //   })
-  // }
-
-  handleAddTodo = () => {
-    
-    if (this.state.title && this.state.description){
-      
-      const TodoData = {
-        title: this.state.title,
-        description:this.state.description
-      }
-  
-      fetch("https://basic-fact-185408.firebaseio.com/todos.json?auth="+this.props.idToken, {
-        method: "POST",
-        body: JSON.stringify(TodoData)
-      })
-      .catch(err => console.log(err))
-      .then(res => res.json())
-      .then(parseRes => {
-        console.log(parseRes)
-        this.props.addTodo() 
-        this.state.title = ''
-      this.state.description = ''
-      })
-    }
-  }
-
-
-
-  render() {
-    return (
-      <View style={styles.todoFormStyle}>
-        <View style={styles.inputContainer}>
-          <DefaultInput 
-            placeholder="Enter the title"
-            value={this.state.title}
-            style={styles.input}
-            onChangeText = {this.handleTitleChange}
-          />
-          <DefaultInput 
-            multiline = {true}
-            numberOfLines = {4}
-            value={this.state.description}
-            placeholder="Add description "
-            style={[styles.input]}
-            onChangeText = {this.handleDescriptionChange}
-          />
-        </View>
-        {/* <View style={styles.buttonContainer}>
-
-          <DefaultButton 
-            title = "Add Image"
-            style={styles.buttonStyle}
-            onPress={this._pickImage}
-            
-          />
-        </View> */}
-        <View style={styles.buttonContainer}>
-          <DefaultButton 
-            title = "Add Todo"
-            style={styles.buttonStyle}
-            onPress={this.handleAddTodo}
-          />
-        </View>
-
-        {/* <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-          {image &&
-            <Image source={image} style={{ width: 100, height: 100 }} />}
-        </View> */}
-      </View>
-    )
-  }
-}
+const TodoForm = ({ value, error, onChangeText, onSubmit }) => (
+  <View style={styles.todoFormStyle}>
+    <Text style={styles.label}>New todo</Text>
+    <TextInput
+      accessibilityLabel="New todo text"
+      autoCorrect={false}
+      blurOnSubmit={false}
+      onChangeText={onChangeText}
+      onSubmitEditing={onSubmit}
+      placeholder="What needs to be done?"
+      returnKeyType="done"
+      style={[styles.input, error ? styles.inputError : null]}
+      testID="todo-input"
+      value={value}
+    />
+    {error ? (
+      <Text accessibilityLiveRegion="polite" style={styles.errorText} testID="todo-validation-error">
+        {error}
+      </Text>
+    ) : null}
+    <View style={styles.buttonContainer}>
+      <Button
+        accessibilityLabel="Add todo"
+        onPress={onSubmit}
+        testID="todo-add-button"
+        title="Add Todo"
+      />
+    </View>
+  </View>
+);
 
 const styles = StyleSheet.create({
-
   todoFormStyle: {
-    width: "100%"
+    width: '100%',
+    marginBottom: 24,
   },
-  inputContainer: {
-    width: "100%",
-    marginBottom: 8,
+  label: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 6,
   },
   input: {
     width: '100%',
-    borderBottomWidth: 1,
-    letterSpacing: 1,
-    marginBottom: 5,
+    borderColor: '#888',
+    borderWidth: 1,
+    borderRadius: 4,
+    fontSize: 16,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
-  multiLineInput: {
-    borderBottomColor: '#000000'
+  inputError: {
+    borderColor: '#b00020',
   },
-  titleHeadLine: {
-    marginBottom: 5,
-  },
-  headLine: {
-    fontSize: 20,
-    fontWeight: 'bold',    
+  errorText: {
+    color: '#b00020',
+    marginTop: 6,
   },
   buttonContainer: {
-    width: "100%",
-    margin: 8,
-    marginLeft: -1,
-
+    marginTop: 12,
   },
-  buttonStyle: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center'
-  },
-  scrollViewContainer: {
-    width: "100%",
-
-  },
-  scrollViewStyle: {
-    marginTop: 20,
-    backgroundColor: "#eee",
-    width: '100%',
-  }
 });
-
 
 export default TodoForm;
