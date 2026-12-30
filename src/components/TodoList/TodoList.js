@@ -1,78 +1,64 @@
-import React, { Component } from 'react'
-import { View, StyleSheet, Text, FlatList, TouchableOpacity } from 'react-native'
+import React from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
-import { ListingTodo } from './ListingTodo'
+import { ListingTodo } from './ListingTodo';
 
-class TodoList extends Component {
-  
-  render() {
+const TodoList = ({ todos, onToggleTodo, onDeleteTodo }) => {
+  const todoItems = Array.isArray(todos) ? todos : [];
 
-    let title = <Text style={styles.title}>Title: </Text>
-    let description = <Text style={styles.title}>Description: </Text>
-    let todoList = null;
-    if(this.props.todoList){
-      todoList = <FlatList
-      data={this.props.todoList}
-      renderItem={(info) => (
-        <ListingTodo 
-          title = {info.item.title}
-          description = {info.item.description}
-          Headtitle = {title}
-          HeadDescription = {description}
-          key = {info.item.id}
-          onItemPress = {() => this.props.handelOnPressTodo(info.item.id)}
-        />
-        
-      )}
-        keyExtractor={(item) => item.id}
-      />
-    }
-    
-    
-    return (
-      <View style={styles.scrollViewContainer}>
-        <View style={styles.titleHeadLine}>
-          <Text style={styles.headLine}>Todos</Text>
-        </View>
-        <View style={styles.scrollViewContainer}>
-          {todoList}
-        </View>
+  return (
+    <View style={styles.container}>
+      <View style={styles.titleHeadLine}>
+        <Text style={styles.headLine}>Todos</Text>
       </View>
-    )
-  }
-}
+      {todoItems.length === 0 ? (
+        <View style={styles.emptyState} testID="todo-empty-state">
+          <Text style={styles.emptyTitle}>No todos yet</Text>
+          <Text style={styles.emptyCopy}>Add your first todo above. It will be saved on this device.</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={todoItems}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <ListingTodo
+              todo={item}
+              onToggle={() => onToggleTodo(item.id)}
+              onDelete={() => onDeleteTodo(item.id)}
+            />
+          )}
+          testID="todo-list"
+        />
+      )}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
-  scrollViewContainer: {
-    width: "100%",
-    flex: 1,
-  },
-  scrollViewStyle: {
-    marginTop: 20,
+  container: {
     width: '100%',
-  },
-  todoListStyle: {
-    marginBottom: 10,
-    backgroundColor: "#eee",
-    margin: 8,
-  },
-  textstyle: {
-    letterSpacing: 1,
-    fontSize: 14,
-    fontWeight: '400'
+    flex: 1,
   },
   titleHeadLine: {
     marginBottom: 10,
   },
   headLine: {
     fontSize: 20,
-    fontWeight: 'bold',    
+    fontWeight: 'bold',
   },
-  title: {
-    fontSize: 18,
-    fontWeight: 'bold'
-  }
+  emptyState: {
+    backgroundColor: '#f2f2f2',
+    borderRadius: 4,
+    padding: 16,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  emptyCopy: {
+    color: '#555',
+  },
 });
-
 
 export default TodoList;
